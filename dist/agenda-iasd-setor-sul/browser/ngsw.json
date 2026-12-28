@@ -1,0 +1,54 @@
+{
+  "configVersion": 1,
+  "timestamp": 1798484815778,
+  "index": "/index.html",
+  "assetGroups": [
+    {
+      "name": "app",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "/chunk-4PZF4S7N.js",
+        "/chunk-TBXYYVPU.js",
+        "/index.html",
+        "/main-ZHDYWLHA.js",
+        "/manifest.webmanifest",
+        "/polyfills-5CFQRCPP.js",
+        "/styles-Z5RYNPW6.css"
+      ],
+      "patterns": []
+    }
+  ],
+  "dataGroups": [],
+  "hashTable": {
+    "/chunk-4PZF4S7N.js": "478fecb37b591c89f9605050aa092e477e0dae22",
+    "/chunk-TBXYYVPU.js": "19c5c24da01b6ef999439702d98fb0bdb2f0c5b5",
+    "/index.html": "3850bb513185e34b9b3fba20ac7d273a3e6389d6",
+    "/main-ZHDYWLHA.js": "94a2421847db74803d6b3af0c98f2ab7380338d5",
+    "/manifest.webmanifest": "8bff8b0a9c923d0b8b7641829b9fa2d356f9b92f",
+    "/polyfills-5CFQRCPP.js": "f2241e9a25858f895ce299d15f6f22e849e2fd72",
+    "/styles-Z5RYNPW6.css": "b6448a6481b9b97c910480ea3b3dcfe985ad9fcc"
+  },
+  "navigationUrls": [
+    {
+      "positive": true,
+      "regex": "^\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*\\.[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*\\/.*$"
+    }
+  ],
+  "navigationRequestStrategy": "performance"
+}
