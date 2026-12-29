@@ -10,8 +10,8 @@ interface CalendarCell { date: string; day: number; inMonth: boolean; events: Ag
 const saturdayPlan: ProgramItem[] = [
   { title: 'Equipe de louvor', detail: 'Marcelo, Álvaro filho e Isa · Instrumentistas: Alex', icon: '♫', kind: 'feature' },
   { time: '08:50', title: 'Louvores de prelúdio', detail: '32 — Brilha Jesus\n31 — Jesus, Tu és a minha vida\n41 — Chuva de Bênçãos', icon: '♪' },
-  { title: 'Vinheta de abertura E.S.', detail: 'Abertura da Escola Sabatina', icon: '▶' },
-  { time: '09:00 – 09:03', title: 'Boas-vindas', icon: '✳' },
+  { title: 'Vinheta de abertura E.S.', detail: 'Abertura da Escola Sabatina', icon: 'play' },
+  { time: '09:00 – 09:03', title: 'Boas-vindas', icon: 'plus' },
   { time: '09:04 – 09:07', title: 'Hino inicial (em pé)', detail: '301 — Toma, ó Deus, meu coração', icon: '♫' },
   { time: '09:08', title: 'Oração inicial (joelhos)', icon: '♡' },
   { time: '09:09 – 09:12', title: 'Informativo Mundial das Missões', detail: 'Telão', icon: '▤' },
@@ -19,20 +19,20 @@ const saturdayPlan: ProgramItem[] = [
   { time: '45 min', title: 'Recapitulação da lição nas classes', icon: '◷' },
   { time: '10:00 – 10:03', title: 'Agradecimentos', icon: '♡' },
   { time: '10:05 – 10:10', title: 'Mensagem musical', detail: 'Marcelo', icon: '♫' },
-  { time: '10:11 – 10:14', title: 'Entrada das crianças', icon: '✳' },
+  { time: '10:11 – 10:14', title: 'Entrada das crianças', icon: 'plus' },
   { time: '10:15 – 10:17', title: 'Oração final (em pé)', icon: '♡' },
   { time: '10:18', title: 'Louvores de preparação para o culto', detail: '170 — Oh, que Belo Hino Deus me Deu\n212 — Bendita Segurança', icon: '♫' },
-  { time: '10:32', title: 'Início do culto', detail: 'Doxologia\n“Tu és” — Ministério de Louvor, com entrada à plataforma\nOração de invocação — Pregador', icon: '✳', kind: 'feature' },
-  { time: '10:37', title: 'Boas-vindas', icon: '✳' },
+  { time: '10:32', title: 'Início do culto', detail: 'Doxologia\n“Tu és” — Ministério de Louvor, com entrada à plataforma\nOração de invocação — Pregador', icon: 'plus', kind: 'feature' },
+  { time: '10:37', title: 'Boas-vindas', icon: 'plus' },
   { title: 'Hino inicial', detail: '314 — Se Ele não for o Primeiro', icon: '♫' },
   { time: '10:42', title: 'Oração intercessora', icon: '♡' },
   { time: '10:45', title: 'Provai e Vede e ofertas', icon: '♡' },
-  { time: '10:50', title: 'Adoração infantil', detail: '5 minutos · 587 — Chegou a hora de adorar ao Senhor', icon: '✳' },
+  { time: '10:50', title: 'Adoração infantil', detail: '5 minutos · 587 — Chegou a hora de adorar ao Senhor', icon: 'plus' },
   { time: '10:55', title: 'Mensagem musical', detail: 'Alex', icon: '♫' },
   { time: '11:00', title: 'Pregação', icon: '☼', kind: 'feature' },
   { time: '11:45', title: 'Hino final', detail: '132 — Pra quem nada tem', icon: '♫' },
   { time: '11:50', title: 'Oração final', icon: '♡' },
-  { time: '11:55', title: 'Encerramento', detail: 'Saída da igreja', icon: '✳' }
+  { time: '11:55', title: 'Encerramento', detail: 'Saída da igreja', icon: 'plus' }
 ];
 
 @Component({ selector: 'app-root', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, template: `
@@ -57,7 +57,7 @@ const saturdayPlan: ProgramItem[] = [
     @else if (!hasService) { <section class="schedule-state"><span class="state-flower">✳</span><p class="eyebrow">SEM PROGRAMAÇÃO</p><h2>Nenhum culto cadastrado</h2><p>Não encontramos um evento de culto para esta data na Google Agenda.</p></section> }
     @else {
       <section class="service-card" aria-label="Informações do culto"><div class="service-main"><div class="service-kicker"><span class="sun-icon">✳</span>{{ selected.label.toUpperCase() }}</div><h2>{{ selected.title }}</h2><p>{{ serviceDescription || 'Um tempo de comunhão, louvor e esperança.' }}</p></div><div class="service-meta"><div class="meta-item"><span class="meta-icon">⌖</span><div><small>ONDE</small><strong>IASD Setor Sul</strong></div></div><div class="meta-item"><span class="meta-icon">◷</span><div><small>HORÁRIO</small><strong>{{ selected.time }}</strong></div></div>@if (ancientName) { <div class="meta-item"><span class="meta-icon elder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.25"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span><div><small>ANCIÃO RESPONSÁVEL</small><strong>{{ ancientName }}</strong></div></div> }@if (preacherName) { <div class="meta-item"><span class="meta-icon elder-icon">☼</span><div><small>PREGAÇÃO</small><strong>{{ preacherName }}</strong></div></div> }<div class="service-flower" aria-hidden="true">✳</div></div></section>
-      <section class="program" aria-labelledby="program-title"><div class="section-heading"><div><p class="eyebrow">EM COMUNIDADE</p><h2>Nosso roteiro</h2></div><span class="duration">{{ selected.duration }}</span></div><div class="timeline">@for (item of selected.items; track $index; let last = $last) { <article class="program-row" [class.feature-row]="item.kind === 'feature'" [class.last-row]="last"><span class="timeline-time">{{ item.time ?? '•' }}</span><span class="timeline-track"><span class="timeline-dot" [class.feature-dot]="item.kind === 'feature'"></span><span class="timeline-line"></span></span><div class="program-content"><span class="program-icon" aria-hidden="true">{{ item.icon }}</span><div class="program-text"><h3>{{ item.title }}</h3>@if (item.detail) { <p>{{ item.detail }}</p> }</div>@if (item.kind === 'feature') { <span class="feature-label">DESTAQUE</span> }</div></article> }</div></section>
+      <section class="program" aria-labelledby="program-title"><div class="section-heading"><div><p class="eyebrow">EM COMUNIDADE</p><h2>Nosso roteiro</h2></div><span class="duration">{{ selected.duration }}</span></div><div class="timeline">@for (item of selected.items; track $index; let last = $last) { <article class="program-row" [class.feature-row]="item.kind === 'feature'" [class.last-row]="last"><span class="timeline-time">{{ item.time ?? '•' }}</span><span class="timeline-track"><span class="timeline-dot" [class.feature-dot]="item.kind === 'feature'"></span><span class="timeline-line"></span></span><div class="program-content"><span class="program-icon" aria-hidden="true">@if (isMinimalPlusIcon(item.icon)) { <svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg> } @else if (isMinimalPlayIcon(item.icon)) { <svg viewBox="0 0 24 24"><path d="m9 6 7 6-7 6z"/></svg> } @else { {{ item.icon }} }</span><div class="program-text"><h3>{{ item.title }}</h3>@if (item.detail) { <p>{{ item.detail }}</p> }</div>@if (item.kind === 'feature') { <span class="feature-label">DESTAQUE</span> }</div></article> }</div></section>
     }
     @if (programRepository.isConfigured() && hasService) {
       <section class="editor-access"><button type="button" class="editor-toggle" (click)="editorOpen = !editorOpen">{{ editorOpen ? 'Fechar edição' : 'Editar roteiro' }}</button>
@@ -192,7 +192,7 @@ export class AppComponent {
   updateItem(index: number, field: 'time' | 'title' | 'detail', value: string): void {
     this.draftItems = this.draftItems.map((item, i) => i === index ? { ...item, [field]: value } : item);
   }
-  addItem(): void { this.draftItems = [...this.draftItems, { time: '', title: 'Novo item', detail: '', icon: '✳' }]; }
+  addItem(): void { this.draftItems = [...this.draftItems, { time: '', title: 'Novo item', detail: '', icon: 'plus' }]; }
   removeItem(index: number): void { this.draftItems = this.draftItems.filter((_, i) => i !== index); }
   moveItem(index: number, offset: number): void {
     const target = index + offset;
@@ -415,6 +415,8 @@ export class AppComponent {
     }
     this.changeDetector.markForCheck();
   }
+  isMinimalPlusIcon(icon: string): boolean { return icon === 'plus' || icon === '\u2733'; }
+  isMinimalPlayIcon(icon: string): boolean { return icon === 'play' || icon === '\u25b6'; }
   private wrapText(context: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
     const words = text.split(/\s+/); const lines: string[] = []; let line = '';
     for (const word of words) { const candidate = line ? `${line} ${word}` : word; if (line && context.measureText(candidate).width > maxWidth) { lines.push(line); line = word; } else line = candidate; }
