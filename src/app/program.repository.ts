@@ -46,7 +46,17 @@ export const programRepository = {
     if (!supabase) throw new Error('Configure o Supabase em src/environments/environment.ts.');
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim().toLowerCase(),
-      options: { emailRedirectTo: window.location.origin }
+      options: { shouldCreateUser: false }
+    });
+    if (error) throw error;
+  },
+
+  async verifyEmailCode(email: string, token: string): Promise<void> {
+    if (!supabase) throw new Error('Configure o Supabase em src/environments/environment.ts.');
+    const { error } = await supabase.auth.verifyOtp({
+      email: email.trim().toLowerCase(),
+      token: token.trim(),
+      type: 'email'
     });
     if (error) throw error;
   },

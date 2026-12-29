@@ -64,9 +64,15 @@ const saturdayPlan: ProgramItem[] = [
         @if (editorOpen) {
           <div class="editor-panel"><p class="eyebrow">EDIÇÃO AUTORIZADA</p>
             @if (!signedIn) {
-              <p class="editor-help">Informe o e-mail cadastrado pela equipe. Enviaremos um link de acesso; a sessão fica salva neste aparelho.</p>
-              <label>E-mail<input type="email" autocomplete="email" placeholder="voce@exemplo.com" [value]="email" (input)="email = $any($event.target).value"></label>
-              <button type="button" class="editor-action" (click)="sendEmailLink()">Enviar link de acesso</button>
+              @if (!emailCodeSent) {
+                <p class="editor-help">Informe o e-mail autorizado. Enviaremos um codigo para confirmar o acesso neste app.</p>
+                <label>E-mail<input type="email" autocomplete="email" placeholder="voce@exemplo.com" [value]="email" (input)="email = $any($event.target).value"></label>
+                <button type="button" class="editor-action" (click)="sendEmailCode()">Enviar codigo de acesso</button>
+              } @else {
+                <p class="editor-help">Enviamos um codigo para {{ email }}. Digite-o aqui para entrar neste app.</p>
+                <label>Codigo do e-mail<input type="text" inputmode="numeric" autocomplete="one-time-code" [value]="emailCode" (input)="emailCode = $any($event.target).value"></label>
+                <div class="editor-buttons"><button type="button" class="editor-action" (click)="verifyEmailCode()">Confirmar codigo</button><button type="button" class="editor-quiet" (click)="sendEmailCode()">Reenviar</button><button type="button" class="editor-quiet" (click)="emailCodeSent = false">Trocar e-mail</button></div>
+              }
             } @else {
               <p class="editor-help">Edite os itens do culto de {{ selected.label }}. Salvar cria ou atualiza o roteiro de hoje.</p>
               <label>Ancião responsável<input type="text" autocomplete="name" placeholder="Nome do ancião" [value]="ancientName" (input)="ancientName = $any($event.target).value"></label>
@@ -129,6 +135,8 @@ export class AppComponent {
   editorOpen = false;
   signedIn = false;
   email = '';
+  emailCode = '';
+  emailCodeSent = false;
   draftItems: ProgramItem[] = this.selected.items.map(item => ({ ...item }));
   editorMessage = '';
   shareMessage = '';
@@ -270,7 +278,27 @@ export class AppComponent {
     this.signedIn = !!data.session;
     this.changeDetector.markForCheck();
   }
-  async sendEmailLink(): Promise<void> { try { await programRepository.signInWithEmail(this.email); this.editorMessage = 'Enviamos um link de acesso. Abra-o neste aparelho para continuar.'; } catch (error) { this.editorMessage = error instanceof Error ? error.message : 'Não foi possível enviar o link.'; } this.changeDetector.markForCheck(); }
+  async sendEmailCode(): Promise<void> {
+    try {
+      await programRepository.signInWithEmail(this.email);
+      this.emailCodeSent = true;
+      this.emailCode = '';
+      this.editorMessage = '';
+    } catch (error) {
+      this.editorMessage = error instanceof Error ? error.message : 'Nao foi possivel enviar o codigo.';
+    }
+    this.changeDetector.markForCheck();
+  }
+  async verifyEmailCode(): Promise<void> {
+    try {
+      await programRepository.verifyEmailCode(this.email, this.emailCode);
+      this.emailCode = '';
+      this.editorMessage = 'Acesso confirmado neste app.';
+    } catch (error) {
+      this.editorMessage = error instanceof Error ? error.message : 'Codigo invalido ou expirado.';
+    }
+    this.changeDetector.markForCheck();
+  }
   async saveDraft(): Promise<void> {
     try {
       const items = this.draftItems.map(item => ({ ...item, time: item.time?.trim() || undefined, detail: item.detail?.trim() || undefined }));
