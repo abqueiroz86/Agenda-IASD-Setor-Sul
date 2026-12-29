@@ -51,7 +51,7 @@ const saturdayPlan: ProgramItem[] = [
     <!-- <section class="intro" id="inicio"><div class="intro-copy"><p class="eyebrow">UM TEMPO DE FÉ, COMUNIDADE E ESPERANÇA</p><h1>{{ greeting }}<span>.</span></h1><p class="intro-sub">Que bom ter você aqui. Este é o nosso momento de adoração.</p></div><div class="date-card"><span class="date-day">{{ day }}</span><span class="date-month">{{ monthYear }}</span><span class="date-rule"></span><span class="date-label">CULTO DE {{ selected.label.toUpperCase() }}</span></div></section> -->
     <section class="date-selector" aria-label="Escolher data do culto"><button type="button" class="date-step" (click)="shiftDate(-1)" aria-label="Dia anterior">‹</button><label>DATA DO CULTO<input type="date" [value]="selectedDate" (change)="changeDate($any($event.target).value)"></label><button type="button" class="date-step" (click)="shiftDate(1)" aria-label="Próximo dia">›</button>
     <!-- <button type="button" class="today-button" (click)="goToday()">Hoje</button> -->
-    @if (hasService) { <div class="export-control"><button type="button" class="share-image-button" aria-label="Opcoes de exportacao" aria-haspopup="menu" [attr.aria-expanded]="exportMenuOpen" (click)="exportMenuOpen = !exportMenuOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.5-4.5M8.2 13.2l7.5 4.5"/></svg><span>Exportar</span></button>@if (exportMenuOpen) { <div class="export-menu" role="menu"><button type="button" role="menuitem" (click)="share()">Imagem PNG</button><button type="button" role="menuitem" (click)="shareText()">Texto TXT</button></div> }</div> }</section>
+    @if (hasService) { <div class="export-control"><button type="button" class="share-image-button" aria-label="Opcoes de exportacao" aria-haspopup="menu" [attr.aria-expanded]="exportMenuOpen" (click)="exportMenuOpen = !exportMenuOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.5-4.5M8.2 13.2l7.5 4.5"/></svg><span>Exportar</span></button>@if (exportMenuOpen) { <div class="export-menu" role="menu"><button type="button" role="menuitem" (click)="share()">Imagem PNG</button><button type="button" role="menuitem" (click)="shareText()">Mensagem de texto</button></div> }</div> }</section>
     @if (shareMessage) { <p class="share-message" role="status">{{ shareMessage }}</p> }
     @if (loadingSchedule) { <section class="schedule-state">Buscando a programação desta data…</section> }
     @else if (!hasService) { <section class="schedule-state"><span class="state-flower">✳</span><p class="eyebrow">SEM PROGRAMAÇÃO</p><h2>Nenhum culto cadastrado</h2><p>Não encontramos um evento de culto para esta data na Google Agenda.</p></section> }
@@ -339,27 +339,22 @@ export class AppComponent {
         if (item.detail?.trim()) lines.push(item.detail.trim());
         lines.push('');
       }
-      const file = new File([lines.join('\n')], `roteiro-${this.selectedDate}.txt`, { type: 'text/plain;charset=utf-8' });
-      const shareData: ShareData = { title: `Roteiro de ${this.selected.label}`, files: [file] };
-      if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share(shareData);
+      const text = lines.join('\n');
+      if (navigator.share) {
+        await navigator.share({ title: `Roteiro de ${this.selected.label}`, text });
         this.shareMessage = '';
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        this.shareMessage = 'Roteiro copiado. Agora cole-o na mensagem.';
       } else {
-        const url = URL.createObjectURL(file);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = file.name;
-        link.click();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-        this.shareMessage = 'Arquivo TXT baixado.';
+        throw new Error('O compartilhamento de texto nao esta disponivel neste navegador.');
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return;
-      this.shareMessage = error instanceof Error ? error.message : 'Nao foi possivel exportar o TXT.';
+      this.shareMessage = error instanceof Error ? error.message : 'Nao foi possivel compartilhar o texto.';
     }
     this.changeDetector.markForCheck();
-  }
-  async share(): Promise<void> {
+  }  async share(): Promise<void> {
     this.exportMenuOpen = false;
     try {
       const paddingLeft = 52;
