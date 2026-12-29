@@ -325,51 +325,81 @@ export class AppComponent {
   async signOut(): Promise<void> { await programRepository.signOut(); this.signedIn = false; this.editorMessage = 'Sessão encerrada.'; this.changeDetector.markForCheck(); }
   async share(): Promise<void> {
     try {
-      const width = 1080;
-      const padding = 72;
-      const contentWidth = width - padding * 2;
+      const paddingLeft = 52;
+      const paddingRight = 34;
       const canvas = document.createElement('canvas');
       const context = canvas.getContext('2d');
-      if (!context) throw new Error('Este navegador não conseguiu criar a imagem.');
+      if (!context) throw new Error('Este navegador nao conseguiu criar a imagem.');
+      context.font = 'bold 19px Arial';
+      const maxTimeWidth = Math.max(0, ...this.selected.items.map(item => context.measureText(item.time || '\u2022').width));
+      const timelineColumnWidth = Math.max(132, 28 + maxTimeWidth + 32);
       const formattedDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full', timeZone: 'America/Sao_Paulo' }).format(new Date(`${this.selectedDate}T12:00:00-03:00`));
+      const info = [this.serviceDescription, 'Local: IASD Setor Sul', `Hor\u00e1rio: ${this.selected.time}`, this.ancientName ? `Anci\u00e3o respons\u00e1vel: ${this.ancientName}` : '', this.preacherName ? `Pregador: ${this.preacherName}` : ''].filter(Boolean);
+      let widestText = 0;
+      const measure = (text: string, font: string, indent = 0): void => {
+        context.font = font;
+        widestText = Math.max(widestText, context.measureText(text).width + indent);
+      };
+      measure(this.selected.title, 'bold 60px Georgia');
+      measure(formattedDate, '24px Arial');
+      measure('IASD  SETOR SUL', 'bold 20px Arial');
+      measure('PROGRAMA\u00c7\u00c3O DO CULTO', 'bold 17px Arial');
+      measure('DETALHES DO CULTO', 'bold 15px Arial');
+      measure('Roteiro', 'bold 32px Georgia');
+      measure('\u201cAlegrei-me quando me disseram: Vamos \u00e0 casa do Senhor.\u201d', 'italic 18px Georgia');
+      for (const line of info) measure(line, '24px Arial');
+      for (const item of this.selected.items) {
+        measure(item.time || '\u2022', 'bold 19px Arial', 28);
+        measure(item.title, 'bold 25px Arial', timelineColumnWidth);
+        for (const detail of (item.detail ?? '').split('\n')) measure(detail, '21px Arial', timelineColumnWidth);
+      }
+      const width = Math.max(720, Math.min(1080, Math.ceil(widestText + paddingLeft + paddingRight + 8)));
+      const contentWidth = width - paddingLeft - paddingRight;
+      const textColumnWidth = width - paddingRight - paddingLeft - timelineColumnWidth;
       const detailRows = this.selected.items.map(item => {
-        context.font = '22px Arial';
-        const details = item.detail?.split('\n').flatMap(line => this.wrapText(context, line, contentWidth - 150)) ?? [];
-        return { item, details };
+        context.font = 'bold 25px Arial';
+        const titleLines = this.wrapText(context, item.title, textColumnWidth);
+        context.font = '21px Arial';
+        const details = item.detail?.split('\n').flatMap(line => this.wrapText(context, line, textColumnWidth)) ?? [];
+        return { item, titleLines, details };
       });
-      const rowHeight = detailRows.map(row => Math.max(78, 48 + row.details.length * 31));
-      const height = 455 + rowHeight.reduce((sum, value) => sum + value, 0) + 90;
-      canvas.width = width; canvas.height = height;
-      context.fillStyle = '#f4f3ef'; context.fillRect(0, 0, width, height);
-      context.fillStyle = '#173e35'; context.fillRect(0, 0, width, 365);
-      context.fillStyle = '#cfb77f'; context.font = 'bold 20px Arial'; context.letterSpacing = '4px'; context.fillText('IASD  SETOR SUL', padding, 67);
-      context.fillStyle = '#d4d8ce'; context.font = 'bold 16px Arial'; context.fillText('PROGRAMAÇÃO DO CULTO', padding, 126);
-      context.fillStyle = '#f8f6ee'; context.font = 'bold 56px Georgia';
+      context.font = '24px Arial';
+      const infoLines = info.flatMap(line => this.wrapText(context, line, contentWidth));
+      const rowHeight = detailRows.map(row => Math.max(84, 36 + row.titleLines.length * 33 + row.details.length * 30));
+      const height = 624 + infoLines.length * 34 + rowHeight.reduce((sum, value) => sum + value, 0);
+      canvas.width = width;
+      canvas.height = height;
+      context.fillStyle = '#f4f3ef';
+      context.fillRect(0, 0, width, height);
+      context.fillStyle = '#173e35';
+      context.fillRect(0, 0, width, 365);
+      context.fillStyle = '#cfb77f'; context.font = 'bold 20px Arial'; context.letterSpacing = '4px'; context.fillText('IASD  SETOR SUL', paddingLeft, 67);
+      context.fillStyle = '#d4d8ce'; context.font = 'bold 17px Arial'; context.fillText('PROGRAMA\u00c7\u00c3O DO CULTO', paddingLeft, 126);
+      context.fillStyle = '#f8f6ee'; context.font = 'bold 60px Georgia';
       const titleLines = this.wrapText(context, this.selected.title, contentWidth);
-      titleLines.slice(0, 2).forEach((line, index) => context.fillText(line, padding, 204 + index * 68));
-      context.fillStyle = '#e0d3b0'; context.font = '22px Arial'; context.fillText(formattedDate, padding, 324);
+      titleLines.slice(0, 2).forEach((line, index) => context.fillText(line, paddingLeft, 204 + index * 70));
+      context.fillStyle = '#e0d3b0'; context.font = '24px Arial'; context.fillText(formattedDate, paddingLeft, 324);
 
       let y = 420;
-      context.fillStyle = '#8a8e83'; context.font = 'bold 14px Arial'; context.letterSpacing = '2px'; context.fillText('DETALHES DO CULTO', padding, y);
+      context.fillStyle = '#8a8e83'; context.font = 'bold 15px Arial'; context.letterSpacing = '2px'; context.fillText('DETALHES DO CULTO', paddingLeft, y);
       y += 39;
-      const info = [this.serviceDescription, `Local: IASD Setor Sul`, `Horário: ${this.selected.time}`, this.ancientName ? `Ancião responsável: ${this.ancientName}` : '', this.preacherName ? `Pregador: ${this.preacherName}` : ''].filter(Boolean);
       context.letterSpacing = '0px';
-      for (const line of info) { context.fillStyle = '#34433a'; context.font = '22px Arial'; const wrapped = this.wrapText(context, line, contentWidth); for (const part of wrapped) { context.fillText(part, padding, y); y += 31; } }
-      y += 20; context.strokeStyle = '#d5d6ce'; context.beginPath(); context.moveTo(padding, y); context.lineTo(width - padding, y); context.stroke();
-      y += 43; context.fillStyle = '#173e35'; context.font = 'bold 29px Georgia'; context.fillText('Roteiro', padding, y); y += 29;
+      context.fillStyle = '#34433a'; context.font = '24px Arial';
+      for (const line of infoLines) { context.fillText(line, paddingLeft, y); y += 34; }
+      y += 20; context.strokeStyle = '#d5d6ce'; context.beginPath(); context.moveTo(paddingLeft, y); context.lineTo(width - paddingRight, y); context.stroke();
+      y += 43; context.fillStyle = '#173e35'; context.font = 'bold 32px Georgia'; context.fillText('Roteiro', paddingLeft, y); y += 32;
       detailRows.forEach((row, index) => {
-        const top = y; context.fillStyle = '#b29a66'; context.beginPath(); context.arc(padding + 7, top + 5, 7, 0, Math.PI * 2); context.fill();
-        context.fillStyle = '#848a80'; context.font = 'bold 17px Arial'; context.fillText(row.item.time || '•', padding + 28, top + 11);
-        context.fillStyle = '#26332d'; context.font = 'bold 22px Arial';
-        const titleLines = this.wrapText(context, row.item.title, contentWidth - 170);
-        titleLines.forEach((line, lineIndex) => context.fillText(line, padding + 160, top + 11 + lineIndex * 29));
-        let detailY = top + 17 + titleLines.length * 29;
-        context.fillStyle = '#72786f'; context.font = '19px Arial';
-        for (const line of row.details) { context.fillText(line, padding + 160, detailY); detailY += 27; }
-        y += rowHeight[index]; context.strokeStyle = '#deded7'; context.beginPath(); context.moveTo(padding + 28, y - 8); context.lineTo(width - padding, y - 8); context.stroke();
+        const top = y; context.fillStyle = '#b29a66'; context.beginPath(); context.arc(paddingLeft + 7, top + 5, 7, 0, Math.PI * 2); context.fill();
+        context.fillStyle = '#848a80'; context.font = 'bold 19px Arial'; context.fillText(row.item.time || '\u2022', paddingLeft + 28, top + 11);
+        context.fillStyle = '#26332d'; context.font = 'bold 25px Arial';
+        row.titleLines.forEach((line, lineIndex) => context.fillText(line, paddingLeft + timelineColumnWidth, top + 11 + lineIndex * 33));
+        let detailY = top + 17 + row.titleLines.length * 33;
+        context.fillStyle = '#72786f'; context.font = '21px Arial';
+        for (const line of row.details) { context.fillText(line, paddingLeft + timelineColumnWidth, detailY); detailY += 30; }
+        y += rowHeight[index]; context.strokeStyle = '#deded7'; context.beginPath(); context.moveTo(paddingLeft + 28, y - 20); context.lineTo(width - paddingRight, y - 20); context.stroke();
       });
-      context.fillStyle = '#8b8e84'; context.font = 'italic 18px Georgia'; context.fillText('“Alegrei-me quando me disseram: Vamos à casa do Senhor.”', padding, height - 42);
-      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error('Não foi possível gerar a imagem.')), 'image/png'));
+      context.fillStyle = '#8b8e84'; context.font = 'italic 18px Georgia'; context.fillText('\u201cAlegrei-me quando me disseram: Vamos \u00e0 casa do Senhor.\u201d', paddingLeft, height - 42);
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(result => result ? resolve(result) : reject(new Error('Nao foi possivel gerar a imagem.')), 'image/png'));
       const file = new File([blob], `roteiro-${this.selectedDate}.png`, { type: 'image/png' });
       const shareData: ShareData = { title: `Roteiro de ${this.selected.label}`, files: [file] };
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
@@ -377,11 +407,11 @@ export class AppComponent {
         this.shareMessage = '';
       } else {
         const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = file.name; link.click(); URL.revokeObjectURL(url);
-        this.shareMessage = 'Imagem baixada. Agora você pode anexá-la à mensagem.';
+        this.shareMessage = 'Imagem baixada. Agora voce pode anexa-la a mensagem.';
       }
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return;
-      this.shareMessage = error instanceof Error ? error.message : 'Não foi possível compartilhar a imagem.';
+      this.shareMessage = error instanceof Error ? error.message : 'Nao foi possivel compartilhar a imagem.';
     }
     this.changeDetector.markForCheck();
   }

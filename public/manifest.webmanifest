@@ -1,6 +1,6 @@
 {
-  "name": "Roteiro IASD Setor Sul",
-  "short_name": "Roteiro IASD",
+  "name": "Agenda IASD",
+  "short_name": "Agenda IASD",
   "description": "Programação do culto da IASD Setor Sul",
   "lang": "pt-BR",
   "start_url": "/",
