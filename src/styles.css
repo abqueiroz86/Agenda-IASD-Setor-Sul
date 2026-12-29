@@ -25,3 +25,5 @@
 .month-heading h1{text-transform:none}
 
 .program-icon svg{width:14px;height:14px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+.export-control{position:relative;margin-left:auto}.export-control .share-image-button{margin-left:0}.export-menu{position:absolute;right:0;top:calc(100% + 7px);z-index:30;min-width:132px;padding:5px;background:#fff;border:1px solid #deded7;border-radius:4px;box-shadow:0 8px 24px rgba(28,40,33,.14)}.export-menu button{display:block;width:100%;border:0;background:transparent;padding:10px 12px;text-align:left;color:#26332d;font:600 11px 'DM Sans',sans-serif;cursor:pointer}.export-menu button:hover{background:#f0f1eb}

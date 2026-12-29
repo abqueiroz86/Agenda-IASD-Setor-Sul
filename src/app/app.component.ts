@@ -51,7 +51,7 @@ const saturdayPlan: ProgramItem[] = [
     <!-- <section class="intro" id="inicio"><div class="intro-copy"><p class="eyebrow">UM TEMPO DE FÉ, COMUNIDADE E ESPERANÇA</p><h1>{{ greeting }}<span>.</span></h1><p class="intro-sub">Que bom ter você aqui. Este é o nosso momento de adoração.</p></div><div class="date-card"><span class="date-day">{{ day }}</span><span class="date-month">{{ monthYear }}</span><span class="date-rule"></span><span class="date-label">CULTO DE {{ selected.label.toUpperCase() }}</span></div></section> -->
     <section class="date-selector" aria-label="Escolher data do culto"><button type="button" class="date-step" (click)="shiftDate(-1)" aria-label="Dia anterior">‹</button><label>DATA DO CULTO<input type="date" [value]="selectedDate" (change)="changeDate($any($event.target).value)"></label><button type="button" class="date-step" (click)="shiftDate(1)" aria-label="Próximo dia">›</button>
     <!-- <button type="button" class="today-button" (click)="goToday()">Hoje</button> -->
-    @if (hasService) { <button type="button" class="share-image-button" (click)="share()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.5-4.5M8.2 13.2l7.5 4.5"/></svg><span>Compartilhar</span></button> }</section>
+    @if (hasService) { <div class="export-control"><button type="button" class="share-image-button" aria-label="Opcoes de exportacao" aria-haspopup="menu" [attr.aria-expanded]="exportMenuOpen" (click)="exportMenuOpen = !exportMenuOpen"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.5-4.5M8.2 13.2l7.5 4.5"/></svg><span>Exportar</span></button>@if (exportMenuOpen) { <div class="export-menu" role="menu"><button type="button" role="menuitem" (click)="share()">Imagem PNG</button><button type="button" role="menuitem" (click)="shareText()">Texto TXT</button></div> }</div> }</section>
     @if (shareMessage) { <p class="share-message" role="status">{{ shareMessage }}</p> }
     @if (loadingSchedule) { <section class="schedule-state">Buscando a programação desta data…</section> }
     @else if (!hasService) { <section class="schedule-state"><span class="state-flower">✳</span><p class="eyebrow">SEM PROGRAMAÇÃO</p><h2>Nenhum culto cadastrado</h2><p>Não encontramos um evento de culto para esta data na Google Agenda.</p></section> }
@@ -140,6 +140,7 @@ export class AppComponent {
   draftItems: ProgramItem[] = this.selected.items.map(item => ({ ...item }));
   editorMessage = '';
   shareMessage = '';
+  exportMenuOpen = false;
   constructor(private readonly changeDetector: ChangeDetectorRef) {
     if (programRepository.isConfigured()) void this.checkSession();
     if (programRepository.isConfigured() || googleCalendarRepository.isConfigured()) void this.loadFromSupabase();
@@ -323,7 +324,43 @@ export class AppComponent {
     return 'other';
   }
   async signOut(): Promise<void> { await programRepository.signOut(); this.signedIn = false; this.editorMessage = 'Sessão encerrada.'; this.changeDetector.markForCheck(); }
+  async shareText(): Promise<void> {
+    this.exportMenuOpen = false;
+    try {
+      const formattedDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'full', timeZone: 'America/Sao_Paulo' }).format(new Date(`${this.selectedDate}T12:00:00-03:00`));
+      const lines = ['Agenda IASD', this.selected.title, formattedDate, ''];
+      if (this.serviceDescription.trim()) lines.push(this.serviceDescription.trim());
+      lines.push('Local: IASD Setor Sul', `Hor\u00e1rio: ${this.selected.time}`);
+      if (this.ancientName.trim()) lines.push(`Anci\u00e3o respons\u00e1vel: ${this.ancientName.trim()}`);
+      if (this.preacherName.trim()) lines.push(`Pregador: ${this.preacherName.trim()}`);
+      lines.push('', 'ROTEIRO');
+      for (const item of this.selected.items) {
+        lines.push(`${item.time ? `${item.time} ` : ''}${item.title}`);
+        if (item.detail?.trim()) lines.push(item.detail.trim());
+        lines.push('');
+      }
+      const file = new File([lines.join('\n')], `roteiro-${this.selectedDate}.txt`, { type: 'text/plain;charset=utf-8' });
+      const shareData: ShareData = { title: `Roteiro de ${this.selected.label}`, files: [file] };
+      if (navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share(shareData);
+        this.shareMessage = '';
+      } else {
+        const url = URL.createObjectURL(file);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = file.name;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        this.shareMessage = 'Arquivo TXT baixado.';
+      }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      this.shareMessage = error instanceof Error ? error.message : 'Nao foi possivel exportar o TXT.';
+    }
+    this.changeDetector.markForCheck();
+  }
   async share(): Promise<void> {
+    this.exportMenuOpen = false;
     try {
       const paddingLeft = 52;
       const paddingRight = 34;
