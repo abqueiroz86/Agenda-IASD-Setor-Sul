@@ -46,12 +46,14 @@ Deno.serve(async (request) => {
     const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: authorization } } });
     const { data: userData, error: authError } = await supabase.auth.getUser();
     if (authError || !userData.user) return Response.json({ error: 'Sessão inválida.' }, { status: 401, headers: corsHeaders });
+    const { data: isEditor, error: editorError } = await supabase.rpc('is_authorized_editor');
+    if (editorError || !isEditor) return Response.json({ error: 'Usuário sem permissão para editar.' }, { status: 403, headers: corsHeaders });
 
     const { service_date } = await request.json() as { service_date?: string };
     if (!service_date || !/^\d{4}-\d{2}-\d{2}$/.test(service_date)) return Response.json({ error: 'Data do culto inválida.' }, { status: 400, headers: corsHeaders });
     const { data: service, error: queryError } = await supabase.from('services').select('google_event_id, ancient_name').eq('service_date', service_date).single();
     if (queryError || !service) return Response.json({ error: 'Roteiro do Supabase não encontrado.' }, { status: 404, headers: corsHeaders });
-    if (!service.google_event_id || !service.ancient_name?.trim()) return Response.json({ error: 'Falta o evento ou nome do ancião.' }, { status: 400, headers: corsHeaders });
+    if (!service.google_event_id) return Response.json({ error: 'Roteiro sem evento vinculado ao Google Agenda.' }, { status: 400, headers: corsHeaders });
 
     const calendarId = Deno.env.get('GOOGLE_CALENDAR_ID');
     if (!calendarId) throw new Error('GOOGLE_CALENDAR_ID não foi configurado.');
@@ -60,11 +62,11 @@ Deno.serve(async (request) => {
     const currentResponse = await fetch(eventUrl, { headers: { Authorization: `Bearer ${token}` } });
     const current = await currentResponse.json() as { description?: string };
     if (!currentResponse.ok) throw new Error('Google não encontrou o evento ou a conta de serviço não tem acesso de edição.');
-    const marker = /^Ancião responsável:.*$/m;
-    const line = `Ancião responsável: ${service.ancient_name.trim()}`;
-    const description = current.description?.match(marker)
-      ? current.description.replace(marker, line)
-      : [current.description?.trim(), line].filter(Boolean).join('\n\n');
+    const marker = /^Anci\u00e3o respons\u00e1vel:.*$/m;
+    const existingDescription = current.description?.replace(marker, '').trim() ?? '';
+    const elderName = service.ancient_name?.trim();
+    const line = elderName ? `Anci\u00e3o respons\u00e1vel: ${elderName}` : '';
+    const description = [existingDescription, line].filter(Boolean).join('\n\n');
     const updateResponse = await fetch(`${eventUrl}?sendUpdates=none`, {
       method: 'PATCH', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ description })

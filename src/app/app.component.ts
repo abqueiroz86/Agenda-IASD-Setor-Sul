@@ -88,7 +88,7 @@ const saturdayPlan: ProgramItem[] = [
                 </article>
               }</div>
               <button type="button" class="editor-quiet add-item" (click)="addItem()">+ Adicionar item</button>
-              <div class="editor-buttons"><button type="button" class="editor-action" (click)="saveDraft()">Salvar roteiro de hoje</button><button type="button" class="editor-quiet" (click)="signOut()">Sair</button></div>
+              <div class="editor-buttons"><button type="button" class="editor-action" [disabled]="savingDraft" (click)="saveDraft()">{{ savingDraft ? 'Salvando…' : 'Salvar roteiro de hoje' }}</button><button type="button" class="editor-quiet" (click)="signOut()">Sair</button></div>
             }
             @if (editorMessage) { <p class="editor-message" role="status">{{ editorMessage }}</p> }
           </div>
@@ -142,6 +142,7 @@ export class AppComponent {
   emailCodeSent = false;
   draftItems: ProgramItem[] = this.selected.items.map(item => ({ ...item }));
   editorMessage = '';
+  savingDraft = false;
   shareMessage = '';
   exportMenuOpen = false;
   private updateReady = false;
@@ -336,19 +337,33 @@ export class AppComponent {
     this.changeDetector.markForCheck();
   }
   async saveDraft(): Promise<void> {
+    if (this.savingDraft) return;
+    this.savingDraft = true;
     try {
       const items = this.draftItems.map(item => ({ ...item, time: item.time?.trim() || undefined, detail: item.detail?.trim() || undefined }));
       if (items.some(item => !item.title.trim())) throw new Error('Preencha a atividade de cada item do roteiro.');
       await programRepository.saveService({ service_date: this.selectedDate, service_type: this.serviceTypeFor(this.selected.id), title: this.selected.title, description: this.serviceDescription.trim() || null, ancient_name: this.ancientName.trim() || null, preacher_name: this.preacherName.trim() || null, items, google_event_id: this.calendarEventId });
       this.selected = { ...this.selected, items };
       this.editorMessage = 'Roteiro salvo no Supabase.';
-      if (this.calendarEventId && this.ancientName.trim()) {
+      if (this.calendarEventId) {
         const { supabase } = await import('./supabase-client');
         const { error } = await supabase!.functions.invoke('sync-calendar-elder', { body: { service_date: this.selectedDate } });
-        if (error) this.editorMessage = 'Roteiro e ancião salvos no Supabase. A cópia na descrição do Google Agenda não foi atualizada.';
+        if (error) {
+          let detail = error.message;
+          const context = 'context' in error ? error.context : undefined;
+          if (context instanceof Response) {
+            try {
+              const payload = await context.clone().json() as { error?: string };
+              detail = payload.error || detail;
+            } catch { /* keep the original Functions error */ }
+          }
+          this.editorMessage = `Roteiro salvo no Supabase, mas o ancião não foi sincronizado: ${detail}`;
+        }
+        else this.editorMessage = 'Roteiro salvo e ancião sincronizado com o Google Agenda.';
       }
       if (this.showMonthView) await this.loadMonth();
     } catch (error) { this.editorMessage = error instanceof Error ? error.message : 'Não foi possível salvar o roteiro.'; }
+    finally { this.savingDraft = false; }
     this.changeDetector.markForCheck();
   }
   private serviceTypeFor(id: string): 'saturday' | 'sunday' | 'wednesday' | 'other' {

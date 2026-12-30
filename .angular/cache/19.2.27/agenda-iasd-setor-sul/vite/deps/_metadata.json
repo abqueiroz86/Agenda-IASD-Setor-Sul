@@ -1,31 +1,31 @@
 {
-  "hash": "704af0b7",
+  "hash": "eb4b0099",
   "configHash": "f07dde8f",
-  "lockfileHash": "64844785",
-  "browserHash": "95228161",
+  "lockfileHash": "8b9b695c",
+  "browserHash": "0d78a6b3",
   "optimized": {
     "@angular/core": {
       "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
       "file": "@angular_core.js",
-      "fileHash": "a23e0b8f",
+      "fileHash": "0a602c63",
       "needsInterop": false
     },
     "@angular/platform-browser": {
       "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
       "file": "@angular_platform-browser.js",
-      "fileHash": "cf4b2864",
+      "fileHash": "c097f7f2",
       "needsInterop": false
     },
     "@angular/service-worker": {
       "src": "../../../../../../node_modules/@angular/service-worker/fesm2022/service-worker.mjs",
       "file": "@angular_service-worker.js",
-      "fileHash": "e1dde4d7",
+      "fileHash": "8b820797",
       "needsInterop": false
     },
     "@supabase/supabase-js": {
       "src": "../../../../../../node_modules/@supabase/supabase-js/dist/index.mjs",
       "file": "@supabase_supabase-js.js",
-      "fileHash": "372405db",
+      "fileHash": "132a06ac",
       "needsInterop": false
     }
   },
