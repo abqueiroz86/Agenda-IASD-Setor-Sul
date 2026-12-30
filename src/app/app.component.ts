@@ -32,7 +32,7 @@ const saturdayPlan: ProgramItem[] = [
   { time: '10:45', title: 'Provai e Vede e ofertas', icon: '\u2661' },
   { time: '10:50', title: 'Adora\u00e7\u00e3o infantil', detail: '587 Chegou a hora de adorar ao Senhor', icon: 'plus' },
   { time: '10:55', title: 'Mensagem musical', icon: '\u266b' },
-  { time: '11:00', title: 'Prega\u00e7\u00e3o', icon: '\u2600', kind: 'feature' },
+  { time: '11:00', title: 'Prega\u00e7\u00e3o', icon: 'sermon', kind: 'feature' },
   { time: '11:45', title: 'Mensagem musical final', icon: '\u266b' },
   { time: '11:50', title: 'Ora\u00e7\u00e3o final (Pregador)', icon: '\u2661' },
   { time: '11:55', title: 'Encerramento (sa\u00edda da igreja)', icon: 'plus' }
@@ -59,8 +59,8 @@ const saturdayPlan: ProgramItem[] = [
     @if (loadingSchedule) { <section class="schedule-state">Buscando a programação desta data…</section> }
     @else if (!hasService) { <section class="schedule-state"><span class="state-flower">✳</span><p class="eyebrow">SEM PROGRAMAÇÃO</p><h2>Nenhum culto cadastrado</h2><p>Não encontramos um evento de culto para esta data na Google Agenda.</p></section> }
     @else {
-      <section class="service-card" aria-label="Informações do culto"><div class="service-main"><div class="service-kicker"><span class="sun-icon">✳</span>{{ selected.label.toUpperCase() }}</div><h2>{{ selected.title }}</h2><p>{{ serviceDescription || 'Um tempo de comunhão, louvor e esperança.' }}</p></div><div class="service-meta"><div class="meta-item"><span class="meta-icon">⌖</span><div><small>ONDE</small><strong>IASD Setor Sul</strong></div></div><div class="meta-item"><span class="meta-icon">◷</span><div><small>HORÁRIO</small><strong>{{ selected.time }}</strong></div></div>@if (ancientName) { <div class="meta-item"><span class="meta-icon elder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.25"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span><div><small>ANCIÃO RESPONSÁVEL</small><strong>{{ ancientName }}</strong></div></div> }@if (preacherName) { <div class="meta-item"><span class="meta-icon elder-icon">☼</span><div><small>PREGAÇÃO</small><strong>{{ preacherName }}</strong></div></div> }<div class="service-flower" aria-hidden="true">✳</div></div></section>
-      <section class="program" aria-labelledby="program-title"><div class="section-heading"><div><p class="eyebrow">EM COMUNIDADE</p><h2>Nosso roteiro</h2></div><span class="duration">{{ selected.duration }}</span></div><div class="timeline">@for (item of selected.items; track $index; let last = $last) { <article class="program-row" [class.feature-row]="item.kind === 'feature'" [class.last-row]="last"><span class="timeline-time">{{ item.time ?? '•' }}</span><span class="timeline-track"><span class="timeline-dot" [class.feature-dot]="item.kind === 'feature'"></span><span class="timeline-line"></span></span><div class="program-content"><span class="program-icon" aria-hidden="true">@if (isMinimalPlusIcon(item.icon)) { <svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg> } @else if (isMinimalPlayIcon(item.icon)) { <svg viewBox="0 0 24 24"><path d="m9 6 7 6-7 6z"/></svg> } @else { {{ item.icon }} }</span><div class="program-text"><h3>{{ item.title }}</h3>@if (item.detail) { <p>{{ item.detail }}</p> }</div>@if (item.kind === 'feature') { <span class="feature-label">DESTAQUE</span> }</div></article> }</div></section>
+      <section class="service-card" aria-label="Informações do culto"><div class="service-main"><div class="service-kicker"><span class="sun-icon">✳</span>{{ selected.label.toUpperCase() }}</div><h2>{{ selected.title }}</h2><p>{{ serviceDescription || 'Um tempo de comunhão, louvor e esperança.' }}</p></div><div class="service-meta"><div class="meta-item"><span class="meta-icon">⌖</span><div><small>ONDE</small><strong>IASD Setor Sul</strong></div></div><div class="meta-item"><span class="meta-icon">◷</span><div><small>HORÁRIO</small><strong>{{ selected.time }}</strong></div></div>@if (ancientName) { <div class="meta-item"><span class="meta-icon elder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.25"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg></span><div><small>ANCIÃO RESPONSÁVEL</small><strong>{{ ancientName }}</strong></div></div> }@if (preacherName) { <div class="meta-item"><span class="meta-icon elder-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v11M8 7v5a4 4 0 0 0 8 0V7M12 16v5M8 21h8"/></svg></span><div><small>PREGAÇÃO</small><strong>{{ preacherName }}</strong></div></div> }<div class="service-flower" aria-hidden="true">✳</div></div></section>
+      <section class="program" aria-labelledby="program-title"><div class="section-heading"><div><p class="eyebrow">EM COMUNIDADE</p><h2>Nosso roteiro</h2></div><span class="duration">{{ selected.duration }}</span></div><div class="timeline">@for (item of selected.items; track $index; let last = $last) { <article class="program-row" [class.feature-row]="item.kind === 'feature'" [class.last-row]="last"><span class="timeline-time">{{ item.time ?? '•' }}</span><span class="timeline-track"><span class="timeline-dot" [class.feature-dot]="item.kind === 'feature'"></span><span class="timeline-line"></span></span><div class="program-content"><span class="program-icon" aria-hidden="true">@if (isMinimalPlusIcon(item.icon)) { <svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg> } @else if (isMinimalPlayIcon(item.icon)) { <svg viewBox="0 0 24 24"><path d="m9 6 7 6-7 6z"/></svg> } @else if (isMinimalSermonIcon(item.icon)) { <svg viewBox="0 0 24 24"><path d="M12 3v11M8 7v5a4 4 0 0 0 8 0V7M12 16v5M8 21h8"/></svg> } @else { {{ item.icon }} }</span><div class="program-text"><h3>{{ item.title }}</h3>@if (item.detail) { <p>{{ item.detail }}</p> }</div>@if (item.kind === 'feature') { <span class="feature-label">DESTAQUE</span> }</div></article> }</div></section>
     }
     @if (programRepository.isConfigured() && hasService) {
       <section class="editor-access"><button type="button" class="editor-toggle" (click)="toggleEditor()">{{ editorOpen ? 'Fechar edição' : 'Editar roteiro' }}</button>
@@ -120,7 +120,7 @@ export class AppComponent {
       { time: '18:55', title: 'Hino inicial', icon: '\u266b' },
       { time: '19:05', title: 'Ora\u00e7\u00e3o (joelhos)', icon: '\u2661' },
       { time: '19:10', title: 'Mensagem musical', icon: '\u266b' },
-      { time: '19:15', title: 'Prega\u00e7\u00e3o', icon: '\u2600', kind: 'feature' },
+      { time: '19:15', title: 'Prega\u00e7\u00e3o', icon: 'sermon', kind: 'feature' },
       { time: '19:55', title: 'Mensagem musical', icon: '\u266b' },
       { time: '20:00', title: 'Ora\u00e7\u00e3o final (Pregador)', icon: '\u2661' }
     ] },
@@ -130,7 +130,7 @@ export class AppComponent {
       { time: '20:10', title: 'Ora\u00e7\u00e3o de invoca\u00e7\u00e3o', icon: '\u2661' },
       { time: '20:12', title: 'Pedidos de ora\u00e7\u00e3o da igreja', icon: '\u2661' },
       { time: '20:25', title: 'Ora\u00e7\u00e3o intercessora (joelhos)', icon: '\u2661' },
-      { time: '20:30', title: 'Prega\u00e7\u00e3o', icon: '\u2600', kind: 'feature' },
+      { time: '20:30', title: 'Prega\u00e7\u00e3o', icon: 'sermon', kind: 'feature' },
       { time: '21:00', title: 'Ora\u00e7\u00e3o final (Pregador)', icon: '\u2661' }
     ] }
   ];
@@ -484,6 +484,7 @@ export class AppComponent {
   }
   isMinimalPlusIcon(icon: string): boolean { return icon === 'plus' || icon === '\u2733'; }
   isMinimalPlayIcon(icon: string): boolean { return icon === 'play' || icon === '\u25b6'; }
+  isMinimalSermonIcon(icon: string): boolean { return icon === 'sermon' || icon === '\u2600' || icon === '\u263c'; }
   private wrapText(context: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
     const words = text.split(/\s+/); const lines: string[] = []; let line = '';
     for (const word of words) { const candidate = line ? `${line} ${word}` : word; if (line && context.measureText(candidate).width > maxWidth) { lines.push(line); line = word; } else line = candidate; }
