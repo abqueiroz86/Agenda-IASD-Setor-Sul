@@ -8,31 +8,33 @@ interface AgendaBlock { id: string; date: string; title: string; description: st
 interface CalendarCell { date: string; day: number; inMonth: boolean; events: AgendaBlock[]; }
 
 const saturdayPlan: ProgramItem[] = [
-  { title: 'Equipe de louvor', detail: 'Marcelo, Álvaro filho e Isa · Instrumentistas: Alex', icon: '♫', kind: 'feature' },
-  { time: '08:50', title: 'Louvores de prelúdio', detail: '32 — Brilha Jesus\n31 — Jesus, Tu és a minha vida\n41 — Chuva de Bênçãos', icon: '♪' },
+  { title: 'Equipe de louvor', icon: '\u266b', kind: 'feature' },
+  { title: 'Instrumentistas', icon: '\u266a' },
+  { time: '08:50', title: 'Momentos de louvor', detail: 'Hino\nHino\nHino', icon: '\u266b' },
   { title: 'Vinheta de abertura E.S.', detail: 'Abertura da Escola Sabatina', icon: 'play' },
-  { time: '09:00 – 09:03', title: 'Boas-vindas', icon: 'plus' },
-  { time: '09:04 – 09:07', title: 'Hino inicial (em pé)', detail: '301 — Toma, ó Deus, meu coração', icon: '♫' },
-  { time: '09:08', title: 'Oração inicial (joelhos)', icon: '♡' },
-  { time: '09:09 – 09:12', title: 'Informativo Mundial das Missões', detail: 'Telão', icon: '▤' },
-  { time: '09:15 – 09:20', title: 'Introdução da lição', icon: '▤' },
-  { time: '45 min', title: 'Recapitulação da lição nas classes', icon: '◷' },
-  { time: '10:00 – 10:03', title: 'Agradecimentos', icon: '♡' },
-  { time: '10:05 – 10:10', title: 'Mensagem musical', detail: 'Marcelo', icon: '♫' },
-  { time: '10:11 – 10:14', title: 'Entrada das crianças', icon: 'plus' },
-  { time: '10:15 – 10:17', title: 'Oração final (em pé)', icon: '♡' },
-  { time: '10:18', title: 'Louvores de preparação para o culto', detail: '170 — Oh, que Belo Hino Deus me Deu\n212 — Bendita Segurança', icon: '♫' },
-  { time: '10:32', title: 'Início do culto', detail: 'Doxologia\n“Tu és” — Ministério de Louvor, com entrada à plataforma\nOração de invocação — Pregador', icon: 'plus', kind: 'feature' },
+  { time: '09:00 \u2013 09:03', title: 'Boas-vindas', icon: 'plus' },
+  { time: '09:04 \u2013 09:07', title: 'Hino inicial (em p\u00e9)', icon: '\u266b' },
+  { time: '09:08', title: 'Ora\u00e7\u00e3o inicial (joelhos)', icon: '\u2661' },
+  { time: '09:09 \u2013 09:12', title: 'Informativo Mundial das Miss\u00f5es', detail: 'Tel\u00e3o', icon: '\u25a4' },
+  { time: '09:15 \u2013 09:20', title: 'Introdu\u00e7\u00e3o da li\u00e7\u00e3o', icon: '\u25a4' },
+  { time: '45 min', title: 'Recapitula\u00e7\u00e3o da li\u00e7\u00e3o nas classes', icon: '\u25f7' },
+  { time: '10:00 \u2013 10:03', title: 'Agradecimentos', icon: '\u2661' },
+  { time: '10:05 \u2013 10:10', title: 'Mensagem musical', icon: '\u266b' },
+  { time: '10:11 \u2013 10:14', title: 'Entrada das crian\u00e7as', icon: 'plus' },
+  { time: '10:15 \u2013 10:17', title: 'Ora\u00e7\u00e3o final (em p\u00e9)', icon: '\u2661' },
+  { title: 'Fim da Escola Sabatina', icon: 'plus' },
+  { time: '10:18', title: 'Louvores de prepara\u00e7\u00e3o para o culto', detail: 'Hino\nHino', icon: '\u266b' },
+  { time: '10:32', title: 'In\u00edcio do culto', detail: 'Tu \u00e9s \u2014 Minist\u00e9rio de louvor est\u00e1 escrito\nOra\u00e7\u00e3o de invoca\u00e7\u00e3o (Pregador)', icon: 'plus', kind: 'feature' },
   { time: '10:37', title: 'Boas-vindas', icon: 'plus' },
-  { title: 'Hino inicial', detail: '314 — Se Ele não for o Primeiro', icon: '♫' },
-  { time: '10:42', title: 'Oração intercessora', icon: '♡' },
-  { time: '10:45', title: 'Provai e Vede e ofertas', icon: '♡' },
-  { time: '10:50', title: 'Adoração infantil', detail: '5 minutos · 587 — Chegou a hora de adorar ao Senhor', icon: 'plus' },
-  { time: '10:55', title: 'Mensagem musical', detail: 'Alex', icon: '♫' },
-  { time: '11:00', title: 'Pregação', icon: '☼', kind: 'feature' },
-  { time: '11:45', title: 'Hino final', detail: '132 — Pra quem nada tem', icon: '♫' },
-  { time: '11:50', title: 'Oração final', icon: '♡' },
-  { time: '11:55', title: 'Encerramento', detail: 'Saída da igreja', icon: 'plus' }
+  { title: 'Hino inicial', icon: '\u266b' },
+  { time: '10:42', title: 'Ora\u00e7\u00e3o intercessora', icon: '\u2661' },
+  { time: '10:45', title: 'Provai e Vede e ofertas', icon: '\u2661' },
+  { time: '10:50', title: 'Adora\u00e7\u00e3o infantil', detail: '587 Chegou a hora de adorar ao Senhor', icon: 'plus' },
+  { time: '10:55', title: 'Mensagem musical', icon: '\u266b' },
+  { time: '11:00', title: 'Prega\u00e7\u00e3o', icon: '\u2600', kind: 'feature' },
+  { time: '11:45', title: 'Mensagem musical final', icon: '\u266b' },
+  { time: '11:50', title: 'Ora\u00e7\u00e3o final (Pregador)', icon: '\u2661' },
+  { time: '11:55', title: 'Encerramento (sa\u00edda da igreja)', icon: 'plus' }
 ];
 
 @Component({ selector: 'app-root', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush, template: `
@@ -112,23 +114,23 @@ export class AppComponent {
   selectedMonth = this.selectedDate.slice(0, 7);
   plans: ServicePlan[] = [
     { id: 'saturday', label: 'Sábado', title: 'Sábado de adoração', time: '08h50 – 11h55', duration: 'MANHÃ · 08H50 – 11H55', items: saturdayPlan },
-    { id: 'sunday', label: 'Domingo', title: 'Culto de domingo', time: '18h45 – 20h00', duration: 'NOITE · 18H45 – 20H00', items: [
-      { time: '18:45', title: 'Momentos de louvor', detail: 'Hino 11 — Maior que tudo\nHino 64 — Vaso Novo\nHino 403 — Renova-me', icon: '♫' },
-      { time: '18:55', title: 'Hino inicial', detail: '240 — Brilhar por Ti', icon: '♫' },
-      { time: '19:06', title: 'Oração de joelhos', icon: '♡' },
-      { time: '19:10', title: 'Mensagem musical', detail: 'Núbia', icon: '♫' },
-      { time: '19:15', title: 'Pregação', detail: 'Ronaldo', icon: '☼', kind: 'feature' },
-      { time: '19:55', title: 'Mensagem musical', detail: 'Núbia', icon: '♫' },
-      { time: '20:00', title: 'Oração final', icon: '♡' }
+    { id: 'sunday', label: 'Domingo', title: 'Culto de domingo', time: '18h45 \u2013 20h00', duration: 'NOITE \u00b7 18H45 \u2013 20H00', items: [
+      { time: '18:45', title: 'Momentos de louvor', detail: 'Hino\nHino\nHino', icon: '\u266b' },
+      { time: '18:55', title: 'Hino inicial', icon: '\u266b' },
+      { time: '19:05', title: 'Ora\u00e7\u00e3o (joelhos)', icon: '\u2661' },
+      { time: '19:10', title: 'Mensagem musical', icon: '\u266b' },
+      { time: '19:15', title: 'Prega\u00e7\u00e3o', icon: '\u2600', kind: 'feature' },
+      { time: '19:55', title: 'Mensagem musical', icon: '\u266b' },
+      { time: '20:00', title: 'Ora\u00e7\u00e3o final (Pregador)', icon: '\u2661' }
     ] },
-    { id: 'wednesday', label: 'Quarta', title: 'Culto de quarta-feira', time: '19h45 – 21h00', duration: 'NOITE · 19H45 – 21H00', items: [
-      { time: '19:45', title: 'Momentos de louvor', detail: 'Hino 11 — Maior que tudo\nHino 64 — Vaso Novo\nHino 403 — Renova-me', icon: '♫' },
-      { time: '20:05', title: 'Hino inicial', detail: '240 — Brilhar por Ti', icon: '♫' },
-      { time: '20:10', title: 'Oração de invocação', icon: '♡' },
-      { time: '20:12', title: 'Pedidos de oração da igreja', icon: '♡' },
-      { time: '20:25', title: 'Oração intercessora de joelhos', icon: '♡' },
-      { time: '20:30', title: 'Pregação', detail: 'Ronaldo', icon: '☼', kind: 'feature' },
-      { time: '21:00', title: 'Oração final', icon: '♡' }
+    { id: 'wednesday', label: 'Quarta', title: 'Culto de quarta-feira', time: '19h45 \u2013 21h00', duration: 'NOITE \u00b7 19H45 \u2013 21H00', items: [
+      { time: '19:45', title: 'Momentos de louvor', detail: 'Hino\nHino\nHino', icon: '\u266b' },
+      { time: '20:05', title: 'Hino inicial', detail: 'Hino', icon: '\u266b' },
+      { time: '20:10', title: 'Ora\u00e7\u00e3o de invoca\u00e7\u00e3o', icon: '\u2661' },
+      { time: '20:12', title: 'Pedidos de ora\u00e7\u00e3o da igreja', icon: '\u2661' },
+      { time: '20:25', title: 'Ora\u00e7\u00e3o intercessora (joelhos)', icon: '\u2661' },
+      { time: '20:30', title: 'Prega\u00e7\u00e3o', icon: '\u2600', kind: 'feature' },
+      { time: '21:00', title: 'Ora\u00e7\u00e3o final (Pregador)', icon: '\u2661' }
     ] }
   ];
   selected = this.plans[0];
