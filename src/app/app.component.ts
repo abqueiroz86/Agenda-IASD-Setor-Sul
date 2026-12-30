@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
+import { SwUpdate } from '@angular/service-worker';
 import { programRepository } from './program.repository';
 import { googleCalendarRepository } from './google-calendar.repository';
 
@@ -62,7 +63,7 @@ const saturdayPlan: ProgramItem[] = [
       <section class="program" aria-labelledby="program-title"><div class="section-heading"><div><p class="eyebrow">EM COMUNIDADE</p><h2>Nosso roteiro</h2></div><span class="duration">{{ selected.duration }}</span></div><div class="timeline">@for (item of selected.items; track $index; let last = $last) { <article class="program-row" [class.feature-row]="item.kind === 'feature'" [class.last-row]="last"><span class="timeline-time">{{ item.time ?? '•' }}</span><span class="timeline-track"><span class="timeline-dot" [class.feature-dot]="item.kind === 'feature'"></span><span class="timeline-line"></span></span><div class="program-content"><span class="program-icon" aria-hidden="true">@if (isMinimalPlusIcon(item.icon)) { <svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg> } @else if (isMinimalPlayIcon(item.icon)) { <svg viewBox="0 0 24 24"><path d="m9 6 7 6-7 6z"/></svg> } @else { {{ item.icon }} }</span><div class="program-text"><h3>{{ item.title }}</h3>@if (item.detail) { <p>{{ item.detail }}</p> }</div>@if (item.kind === 'feature') { <span class="feature-label">DESTAQUE</span> }</div></article> }</div></section>
     }
     @if (programRepository.isConfigured() && hasService) {
-      <section class="editor-access"><button type="button" class="editor-toggle" (click)="editorOpen = !editorOpen">{{ editorOpen ? 'Fechar edição' : 'Editar roteiro' }}</button>
+      <section class="editor-access"><button type="button" class="editor-toggle" (click)="toggleEditor()">{{ editorOpen ? 'Fechar edição' : 'Editar roteiro' }}</button>
         @if (editorOpen) {
           <div class="editor-panel"><p class="eyebrow">EDIÇÃO AUTORIZADA</p>
             @if (!signedIn) {
@@ -143,9 +144,41 @@ export class AppComponent {
   editorMessage = '';
   shareMessage = '';
   exportMenuOpen = false;
-  constructor(private readonly changeDetector: ChangeDetectorRef) {
+  private updateReady = false;
+  constructor(private readonly changeDetector: ChangeDetectorRef, private readonly updates: SwUpdate) {
     if (programRepository.isConfigured()) void this.checkSession();
     if (programRepository.isConfigured() || googleCalendarRepository.isConfigured()) void this.loadFromSupabase();
+    this.startDailyUpdateChecks();
+  }
+  private startDailyUpdateChecks(): void {
+    if (!this.updates.isEnabled) return;
+    this.updates.versionUpdates.subscribe(event => {
+      if (event.type !== 'VERSION_READY') return;
+      this.updateReady = true;
+      if (!this.editorOpen) void this.applyAvailableUpdate();
+    });
+    void this.checkForAppUpdate();
+    window.setInterval(() => void this.checkForAppUpdate(), 24 * 60 * 60 * 1000);
+  }
+  private async checkForAppUpdate(): Promise<void> {
+    try {
+      await this.updates.checkForUpdate();
+    } catch (error) {
+      console.warn('Não foi possível verificar atualizações do app.', error);
+    }
+  }
+  private async applyAvailableUpdate(): Promise<void> {
+    if (!this.updateReady) return;
+    try {
+      await this.updates.activateUpdate();
+      window.location.reload();
+    } catch (error) {
+      console.warn('Não foi possível aplicar a atualização do app.', error);
+    }
+  }
+  toggleEditor(): void {
+    this.editorOpen = !this.editorOpen;
+    if (!this.editorOpen) void this.applyAvailableUpdate();
   }
   get day(): string { return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', timeZone: 'America/Sao_Paulo' }).format(new Date(`${this.selectedDate}T12:00:00-03:00`)); }
   get monthYear(): string { return new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' }).format(new Date(`${this.selectedDate}T12:00:00-03:00`)).toUpperCase(); }
